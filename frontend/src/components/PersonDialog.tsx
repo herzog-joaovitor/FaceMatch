@@ -1,25 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 import { apiUrl, getPerson, type Person } from "../api";
+import { errorMessage, useLanguage } from "../i18n";
 
 const REPORT_URL = "https://www.disquedenuncia.org.br/denuncie";
 
-const FIELDS: [keyof Person, string][] = [
-  ["nickname", "Nickname"],
-  ["status", "Status"],
-  ["faction", "Faction"],
-  ["role", "Role"],
-  ["area", "Area of activity"],
-  ["birth_date", "Born"],
-  ["birthplace", "Birthplace"],
-  ["crimes", "Charges"],
-];
+const FIELDS = [
+  "nickname",
+  "status",
+  "faction",
+  "role",
+  "area",
+  "birth_date",
+  "birthplace",
+  "crimes",
+] as const satisfies readonly (keyof Person)[];
 
 export function PersonDialog({ personId, onClose }: {
   personId: number | null;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [loaded, setLoaded] = useState<{ id: number; person?: Person; error?: string } | null>(
+  const [loaded, setLoaded] = useState<{ id: number; person?: Person; error?: unknown } | null>(
     null,
   );
 
@@ -33,7 +35,7 @@ export function PersonDialog({ personId, onClose }: {
     const controller = new AbortController();
     getPerson(personId, controller.signal)
       .then((person) => setLoaded({ id: personId, person }))
-      .catch((e: Error) => e.name !== "AbortError" && setLoaded({ id: personId, error: e.message }));
+      .catch((e: Error) => e.name !== "AbortError" && setLoaded({ id: personId, error: e }));
     return () => controller.abort();
   }, [personId]);
 
@@ -50,45 +52,43 @@ export function PersonDialog({ personId, onClose }: {
       onClick={(event) => event.target === dialogRef.current && onClose()}
       aria-labelledby="person-name"
     >
-      <button type="button" className="dialog-close" onClick={onClose} aria-label="Close">
+      <button type="button" className="dialog-close" onClick={onClose} aria-label={t.person.close}>
         ×
       </button>
-      {error && (
+      {error !== undefined && (
         <p className="results-status error" role="alert">
-          {error}
+          {errorMessage(error, t)}
         </p>
       )}
-      {!person && !error && <p className="results-status">Loading…</p>}
+      {!person && error === undefined && <p className="results-status">{t.person.loading}</p>}
       {person && (
         <article className="person">
           <img className="person-photo" src={apiUrl(person.photo)} alt={person.name} />
           <div className="person-body">
             <h2 id="person-name">{person.name}</h2>
             <dl className="person-fields">
-              {FIELDS.map(([key, label]) =>
+              {FIELDS.map((key) =>
                 person[key] ? (
                   <div key={key}>
-                    <dt>{label}</dt>
-                    <dd>{String(person[key])}</dd>
+                    <dt>{t.person.fields[key]}</dt>
+                    <dd>{person[key]}</dd>
                   </div>
                 ) : null,
               )}
             </dl>
             {person.history && (
               <details className="person-history">
-                <summary>Background</summary>
+                <summary>{t.person.history}</summary>
                 <p>{person.history}</p>
               </details>
             )}
-            <p className="person-note">
-              Details as published, in Portuguese, by Disque Denúncia.
-            </p>
+            <p className="person-note">{t.person.note}</p>
             <div className="actions">
               <a className="button" href={person.source_url} target="_blank" rel="noreferrer">
-                View official listing
+                {t.person.official}
               </a>
               <a className="button primary" href={REPORT_URL} target="_blank" rel="noreferrer">
-                Report information anonymously
+                {t.person.report}
               </a>
             </div>
           </div>

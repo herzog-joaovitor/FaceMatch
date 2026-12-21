@@ -122,6 +122,57 @@ main,
   text-decoration: underline;
 }
 
+.header-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+/* PT | EN switch: the active language is filled in, like a pressed face picker. */
+.lang-toggle {
+  display: inline-flex;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 720;
+  font-stretch: 80%;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.lang-toggle span {
+  padding: 0.2rem 0.5rem;
+}
+
+.lang-toggle span[data-active] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lang-toggle:hover span:not([data-active]) {
+  background: rgb(27 36 48 / 0.07);
+}
+
+/* On narrow screens, keep the switch in the top-right corner and move the links below. */
+@media (max-width: 640px) {
+  .header-end {
+    display: contents;
+  }
+
+  .lang-toggle {
+    order: 1;
+    align-self: center;
+  }
+
+  .site-header nav {
+    order: 2;
+    flex-basis: 100%;
+  }
+}
+
 .section {
   margin-top: clamp(4rem, 10vw, 7rem);
   padding-top: 2rem;

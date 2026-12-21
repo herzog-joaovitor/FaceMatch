@@ -1,26 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { getStats, type Stats } from "./api";
 import { PersonDialog } from "./components/PersonDialog";
 import { Scanner } from "./components/Scanner";
 import { WantedList } from "./components/WantedList";
+import { LanguageToggle } from "./components/LanguageToggle";
+import { useLanguage } from "./i18n";
 
 const REPO_URL = "https://github.com/herzog-joaovitor/facematch";
 const SOURCE_URL = "https://www.disquedenuncia.org.br/novo-procurados";
 
+const linkTo = (href: string) => (text: string) => <a href={href}>{text}</a>;
+
 function OfflineNotice() {
+  const { t } = useLanguage();
   return (
     <div className="offline">
-      <h3>The recognition service is offline</h3>
-      <p>
-        This demo runs on a Python backend with a TensorFlow face model, and it isn’t running right
-        now. The <a href={REPO_URL}>source code</a> explains how to run the whole thing locally in a
-        few commands.
-      </p>
+      <h3>{t.offline.title}</h3>
+      <p>{t.offline.body(linkTo(REPO_URL))}</p>
     </div>
   );
 }
 
 export default function App() {
+  const { t } = useLanguage();
   const [stats, setStats] = useState<Stats | null>(null);
   const [offline, setOffline] = useState(false);
   const [openPerson, setOpenPerson] = useState<number | null>(null);
@@ -31,27 +33,31 @@ export default function App() {
       .catch(() => setOffline(true));
   }, []);
 
+  const threshold = t.number(stats?.threshold ?? 0.2);
+  const author = (name: string, user: string): ReactNode => (
+    <a href={`https://github.com/${user}`}>{name}</a>
+  );
+
   return (
     <>
       <header className="site-header">
         <a className="wordmark" href="#top">
           FaceMatch
         </a>
-        <nav aria-label="Sections">
-          <a href="#list">Wanted list</a>
-          <a href="#how">How it works</a>
-          <a href={REPO_URL}>Source code</a>
-        </nav>
+        <div className="header-end">
+          <nav aria-label={t.nav.label}>
+            <a href="#list">{t.nav.list}</a>
+            <a href="#how">{t.nav.how}</a>
+            <a href={REPO_URL}>{t.nav.source}</a>
+          </nav>
+          <LanguageToggle />
+        </div>
       </header>
 
       <main id="top">
         <section className="hero" aria-labelledby="hero-title">
-          <h1 id="hero-title">Match a face against Rio’s wanted list</h1>
-          <p className="lede">
-            Upload a photo or use your camera. FaceMatch finds every face in it and compares each
-            one with the {stats ? `${stats.persons} people` : "people"} that{" "}
-            <a href={SOURCE_URL}>Disque Denúncia</a> currently lists as wanted in Rio de Janeiro.
-          </p>
+          <h1 id="hero-title">{t.hero.title}</h1>
+          <p className="lede">{t.hero.lede(stats?.persons, linkTo(SOURCE_URL))}</p>
           {offline ? (
             <OfflineNotice />
           ) : (
@@ -60,63 +66,43 @@ export default function App() {
         </section>
 
         <section id="list" className="section" aria-labelledby="list-title">
-          <h2 id="list-title">The wanted list</h2>
-          <p className="section-intro">
-            Everyone FaceMatch compares against, refreshed from Disque Denúncia’s public listing.
-          </p>
+          <h2 id="list-title">{t.list.title}</h2>
+          <p className="section-intro">{t.list.intro}</p>
           {offline ? (
-            <p className="results-status offline-note">
-              The list loads from the same service, so it’s unavailable too.
-            </p>
+            <p className="results-status offline-note">{t.offline.list}</p>
           ) : (
             <WantedList onOpenPerson={setOpenPerson} />
           )}
         </section>
 
         <section id="how" className="section" aria-labelledby="how-title">
-          <h2 id="how-title">How it works</h2>
+          <h2 id="how-title">{t.how.title}</h2>
           <ol className="steps">
             <li>
-              <h3>Collect</h3>
-              <p>
-                A scraper reads Disque Denúncia’s public wanted list and stores each person’s
-                details and photo in SQLite. People who are no longer listed are removed.
-              </p>
+              <h3>{t.how.collect.title}</h3>
+              <p>{t.how.collect.body}</p>
             </li>
             <li>
-              <h3>Index</h3>
-              <p>
-                The {stats?.model ?? "Facenet512"} model turns each listed photo into 512 numbers
-                that describe the face. This runs once per photo, ahead of time.
-              </p>
+              <h3>{t.how.index.title}</h3>
+              <p>{t.how.index.body(stats?.model ?? "Facenet512")}</p>
             </li>
             <li>
-              <h3>Compare</h3>
-              <p>
-                Faces in your photo get the same treatment and are compared with every stored face
-                at once by cosine distance. Under{" "}
-                {(stats?.threshold ?? 0.2).toFixed(2)} counts as a possible match.
-              </p>
+              <h3>{t.how.compare.title}</h3>
+              <p>{t.how.compare.body(threshold)}</p>
             </li>
           </ol>
-          <p className="stack">
-            Built with Python, FastAPI, DeepFace and SQLite on the backend, and React with
-            TypeScript on the frontend.
-          </p>
+          <p className="stack">{t.how.stack}</p>
         </section>
       </main>
 
       <footer className="site-footer">
         <p>
-          An undergraduate thesis (TCC) project by{" "}
-          <a href="https://github.com/LeonanMaycon">Leonan Maycon</a> and{" "}
-          <a href="https://github.com/herzog-joaovitor">João Vitor</a>.
+          {t.footer.authors(
+            author("Leonan Maycon", "LeonanMaycon"),
+            author("João Vitor", "herzog-joaovitor"),
+          )}
         </p>
-        <p>
-          Data from <a href={SOURCE_URL}>Disque Denúncia’s public wanted list</a>. Face recognition
-          makes mistakes: if you recognise someone, report it to Disque Denúncia rather than acting
-          on a match.
-        </p>
+        <p>{t.footer.data(linkTo(SOURCE_URL))}</p>
       </footer>
 
       <PersonDialog personId={openPerson} onClose={() => setOpenPerson(null)} />

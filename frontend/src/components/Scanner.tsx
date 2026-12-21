@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { apiUrl, listPersons, recognize, type RecognitionResult } from "../api";
+import { errorMessage, useLanguage } from "../i18n";
 import { captureFrame, mirroredCopy } from "../images";
 import { Lineup } from "./Lineup";
 
@@ -19,14 +20,11 @@ const STAGE_HEIGHT = 440; // px; photos are scaled to this height, within the co
 
 const faceLabel = (index: number) => String.fromCharCode(65 + index); // A, B, C…
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Something went wrong. Try again.";
-}
-
 export function Scanner({ indexed, onOpenPerson }: {
   indexed?: number;
   onOpenPerson: (id: number) => void;
 }) {
+  const { t } = useLanguage();
   const [state, setState] = useState<State>({ kind: "idle" });
   const [selected, setSelected] = useState(0);
   const [imageSize, setImageSize] = useState<{ w: number; h: number } | null>(null);
@@ -67,7 +65,7 @@ export function Scanner({ indexed, onOpenPerson }: {
       setSelected(Math.max(firstMatch, 0));
       setState({ kind: "done", source, result });
     } catch (error) {
-      setState({ kind: "error", source, message: errorMessage(error) });
+      setState({ kind: "error", source, message: errorMessage(error, t) });
     }
   }
 
@@ -77,12 +75,12 @@ export function Scanner({ indexed, onOpenPerson }: {
       const { items } = await listPersons({ limit: 1, offset: Math.floor(Math.random() * total) });
       const person = items[0];
       const photo = await fetch(apiUrl(person.photo)).then((r) => {
-        if (!r.ok) throw new Error("Couldn't load a photo from the list. Try again.");
+        if (!r.ok) throw new Error(t.scanner.sampleFailed);
         return r.blob();
       });
-      await analyze(await mirroredCopy(photo), `Mirrored copy of ${person.name}'s listed photo`);
+      await analyze(await mirroredCopy(photo), t.scanner.sampleCaption(person.name));
     } catch (error) {
-      setState({ kind: "error", message: errorMessage(error) });
+      setState({ kind: "error", message: errorMessage(error, t) });
     }
   }
 
@@ -96,21 +94,19 @@ export function Scanner({ indexed, onOpenPerson }: {
       const blocked = error instanceof DOMException && error.name === "NotAllowedError";
       setState({
         kind: "error",
-        message: blocked
-          ? "Camera access is blocked. Allow it in your browser's site settings, or upload a photo."
-          : "No camera is available. Upload a photo instead.",
+        message: blocked ? t.scanner.cameraBlocked : t.scanner.noCamera,
       });
     }
   }
 
   async function takePhoto() {
-    if (videoRef.current) await analyze(await captureFrame(videoRef.current), "Camera photo");
+    if (videoRef.current) await analyze(await captureFrame(videoRef.current), t.scanner.cameraCaption);
   }
 
   function openFile(file: File | undefined) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setState({ kind: "error", message: `${file.name} isn't an image. Choose a JPEG or PNG.` });
+      setState({ kind: "error", message: t.scanner.notImage(file.name) });
       return;
     }
     void analyze(file, file.name);
@@ -128,7 +124,7 @@ export function Scanner({ indexed, onOpenPerson }: {
   const actions = (
     <div className="actions">
       <button type="button" className="button primary" onClick={trySample} disabled={busy}>
-        Try a photo from the list
+        {t.scanner.trySample}
       </button>
       <button
         type="button"
@@ -136,10 +132,10 @@ export function Scanner({ indexed, onOpenPerson }: {
         onClick={() => fileRef.current?.click()}
         disabled={busy}
       >
-        Upload a photo
+        {t.scanner.upload}
       </button>
       <button type="button" className="button" onClick={startCamera} disabled={busy}>
-        Use camera
+        {t.scanner.useCamera}
       </button>
       <input
         ref={fileRef}
@@ -164,7 +160,7 @@ export function Scanner({ indexed, onOpenPerson }: {
             </div>
             <div className="actions">
               <button type="button" className="button primary" onClick={takePhoto}>
-                Take photo
+                {t.scanner.takePhoto}
               </button>
               <button
                 type="button"
@@ -174,7 +170,7 @@ export function Scanner({ indexed, onOpenPerson }: {
                   setState({ kind: "idle" });
                 }}
               >
-                Cancel
+                {t.scanner.cancel}
               </button>
             </div>
           </>
@@ -206,9 +202,10 @@ export function Scanner({ indexed, onOpenPerson }: {
                       className="face-box"
                       data-match={face.match ? true : undefined}
                       aria-pressed={index === selected}
-                      aria-label={`Face ${faceLabel(index)}: ${
-                        face.match ? `possible match, ${face.match.person.name}` : "no match"
-                      }`}
+                      aria-label={t.scanner.faceBox(
+                        faceLabel(index),
+                        face.match?.person.name ?? null,
+                      )}
                       style={{
                         left: `${(face.box.x / imageSize.w) * 100}%`,
                         top: `${(face.box.y / imageSize.h) * 100}%`,
@@ -230,8 +227,8 @@ export function Scanner({ indexed, onOpenPerson }: {
         ) : (
           <>
             <div className="stage stage-empty">
-              <p>Drop a photo here, or pick one of the options below.</p>
-              <p className="muted">JPEG or PNG, up to 10 MB. Front-facing, well-lit faces work best.</p>
+              <p>{t.scanner.dropHere}</p>
+              <p className="muted">{t.scanner.dropHint}</p>
             </div>
             {actions}
           </>
@@ -240,10 +237,7 @@ export function Scanner({ indexed, onOpenPerson }: {
 
       <div className="results" aria-live="polite">
         {state.kind === "analyzing" && (
-          <p className="results-status">
-            Looking for faces and comparing them with{" "}
-            {indexed ? `${indexed} people` : "everyone"} on the list…
-          </p>
+          <p className="results-status">{t.scanner.analyzing(indexed)}</p>
         )}
         {state.kind === "error" && (
           <p className="results-status error" role="alert">
@@ -252,20 +246,15 @@ export function Scanner({ indexed, onOpenPerson }: {
         )}
         {(state.kind === "idle" || state.kind === "camera") && (
           <div className="results-intro">
-            <h3>Results show up here</h3>
-            <p>
-              For each face in your photo, you'll see the three people on the list who look most
-              alike, with how close each one is.
-            </p>
+            <h3>{t.scanner.resultsTitle}</h3>
+            <p>{t.scanner.resultsIntro}</p>
           </div>
         )}
         {result && result.faces.length === 0 && (
-          <p className="results-status">
-            No face found in this photo. Try one where the face is front-on and well lit.
-          </p>
+          <p className="results-status">{t.scanner.noFace}</p>
         )}
         {result && result.faces.length > 1 && (
-          <div className="face-picker" role="group" aria-label="Faces found">
+          <div className="face-picker" role="group" aria-label={t.scanner.facesFound}>
             {result.faces.map((face, index) => (
               <button
                 type="button"
@@ -274,8 +263,8 @@ export function Scanner({ indexed, onOpenPerson }: {
                 aria-pressed={index === selected}
                 onClick={() => setSelected(index)}
               >
-                Face {faceLabel(index)}
-                {face.match && <span className="tape small">Match</span>}
+                {t.scanner.face(faceLabel(index))}
+                {face.match && <span className="tape small">{t.scanner.matchTag}</span>}
               </button>
             ))}
           </div>
@@ -287,10 +276,7 @@ export function Scanner({ indexed, onOpenPerson }: {
             onOpenPerson={onOpenPerson}
           />
         )}
-        <p className="fine-print">
-          Photos are analysed in memory and never stored. A match means two faces look alike to the
-          model, not that they belong to the same person.
-        </p>
+        <p className="fine-print">{t.scanner.finePrint}</p>
       </div>
     </div>
   );
