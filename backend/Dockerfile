@@ -1,4 +1,4 @@
-# FaceMatch API. Listens on port 7860 (the Hugging Face Spaces default).
+# FaceMatch API, listening on port 7860. deploy/compose.yaml runs it behind Caddy for HTTPS.
 FROM python:3.12-slim
 
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /bin/uv
