@@ -2,7 +2,7 @@
 
 **Face recognition against Rio de Janeiro's public wanted-persons list.**
 
-**[Live demo](https://jvfnhc-facematch.static.hf.space)** · [API docs](https://api.64-181-171-239.sslip.io/docs) · [How it works](#how-it-works) · [Choosing the threshold](#choosing-the-threshold)
+**[Live demo](https://facematch-5pf.pages.dev)** · [API docs](https://api.64-181-171-239.sslip.io/docs) · [How it works](#how-it-works) · [Choosing the threshold](#choosing-the-threshold)
 
 FaceMatch collects the wanted list published by [Disque Denúncia](https://www.disquedenuncia.org.br/novo-procurados) and builds a face index from it. A web app lets anyone upload a photo or use their camera: every face found is shown with the closest people on the list, how close each one is, and whether any is close enough to count as a possible match.
 
@@ -17,7 +17,7 @@ Built by [Leonan Maycon](https://github.com/LeonanMaycon) and [João Vitor](http
 - **Live camera mode:** faces are detected and followed in the browser on every frame (MediaPipe, WebAssembly), and each one is sent for recognition every few seconds, within the API's rate limit.
 - **Bilingual interface:** Brazilian Portuguese by default, with a one-click switch to English.
 - **Privacy by design:** uploaded photos are analysed in memory, never stored, and each visitor is rate-limited.
-- **Self-hosted for free:** Docker Compose and Caddy (automatic HTTPS) on an Oracle Cloud Always Free server, with the frontend on a static host.
+- **Self-hosted for free:** Docker Compose and Caddy (automatic HTTPS) on an Oracle Cloud Always Free server, with the frontend on Cloudflare Pages, deployed automatically from GitHub.
 
 ## How it works
 
@@ -56,7 +56,7 @@ DeepFace recommends 0.30 for Facenet512. On this dataset, that would let one in 
 | Scraping   | httpx, BeautifulSoup                                                   |
 | Frontend   | React 19, TypeScript, Vite, MediaPipe Tasks (WebAssembly)              |
 | Quality    | pytest, Vitest, Testing Library, Ruff, oxlint                          |
-| Deployment | Docker, Docker Compose, Caddy, Oracle Cloud, Hugging Face static Space |
+| Deployment | Docker, Docker Compose, Caddy, Oracle Cloud, Cloudflare Pages          |
 
 ## Running it locally
 
@@ -161,13 +161,13 @@ Changing the model or detector needs a new `facematch index`. Embeddings are sto
 The live demo runs at no cost:
 
 - **Backend:** [`deploy/`](deploy/) runs the API with Docker Compose on an Oracle Cloud Always Free server (Ampere ARM), behind [Caddy](https://caddyserver.com/), which gets and renews the HTTPS certificate on its own. It needs about 1 GB of RAM.
-- **Frontend:** a static build served by a [Hugging Face static Space](https://huggingface.co/docs/hub/spaces-sdks-static).
+- **Frontend:** [Cloudflare Pages](https://pages.cloudflare.com/), connected to this repository: every push to `main` builds `frontend/` and deploys it. [`frontend/public/_headers`](frontend/public/_headers) lets browsers cache the hashed assets for a year.
 
 To deploy the backend on any server with Docker, open ports 80 and 443, point a hostname at it, then:
 
 ```bash
 cd deploy
-cp .env.example .env         # set API_HOST and FRONTEND_ORIGIN
+cp .env.example .env         # set API_HOST and CORS_ORIGINS (the frontend's URL)
 docker compose up -d --build
 ```
 
@@ -177,7 +177,7 @@ The image scrapes the list and indexes the faces at build time. To refresh the d
 docker compose build --no-cache api && docker compose up -d
 ```
 
-To build the frontend, set `VITE_API_URL` to the backend's URL, then serve `dist/` from any static host:
+To build the frontend yourself, set `VITE_API_URL` to the backend's URL, then serve `dist/` from any static host. On Cloudflare Pages, use `frontend` as the root directory, `npm run build` as the build command and `dist` as the output directory, and set `VITE_API_URL` and `NODE_VERSION=22` as environment variables.
 
 ```bash
 cd frontend
