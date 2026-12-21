@@ -1,0 +1,861 @@
+/* Tokens -------------------------------------------------------------------- */
+
+:root {
+  --paper: #e8ecef;
+  --paper-raised: #f4f6f8;
+  --ink: #1b2430;
+  --ink-hover: #2d3b4e;
+  --graphite: #5a6572;
+  --rule: #c3cbd3;
+  --tape: #ffcd1f;
+  --rust: #b4400f;
+
+  --font: "Archivo Variable", "Arial Narrow", system-ui, sans-serif;
+  --radius: 4px;
+  --page: min(1200px, 100% - 2 * clamp(1.25rem, 4vw, 3rem));
+
+  color-scheme: light;
+  font-family: var(--font);
+  font-size: 106.25%; /* 17px */
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.muted {
+  color: var(--graphite);
+}
+
+/* Page frame ----------------------------------------------------------------- */
+
+.site-header,
+main,
+.site-footer {
+  width: var(--page);
+  margin-inline: auto;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 1.25rem;
+}
+
+.wordmark {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 70%;
+  text-decoration: none;
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+.site-header nav a {
+  color: var(--graphite);
+  text-decoration: none;
+}
+
+.site-header nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.section {
+  margin-top: clamp(4rem, 10vw, 7rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.section h2 {
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 780;
+  font-stretch: 70%;
+}
+
+.section-intro {
+  margin-top: 0.75rem;
+  max-width: 60ch;
+  color: var(--graphite);
+}
+
+.site-footer {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: clamp(4rem, 10vw, 7rem);
+  padding-block: 2rem 3rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9rem;
+  color: var(--graphite);
+}
+
+.site-footer p {
+  max-width: 72ch;
+}
+
+/* Buttons -------------------------------------------------------------------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  font-weight: 620;
+  font-stretch: 90%;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: rgb(27 36 48 / 0.07);
+}
+
+.button.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.button.primary:hover {
+  background: var(--ink-hover);
+  border-color: var(--ink-hover);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Hero ----------------------------------------------------------------------- */
+
+.hero {
+  padding-top: clamp(2rem, 6vw, 4.5rem);
+}
+
+.hero h1 {
+  max-width: 17ch;
+  font-size: clamp(2.9rem, 8vw, 6rem);
+  font-weight: 820;
+  font-stretch: 64%;
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+}
+
+.lede {
+  margin-top: 1.5rem;
+  max-width: 58ch;
+  font-size: 1.15rem;
+  color: var(--graphite);
+}
+
+.lede a {
+  color: var(--ink);
+}
+
+/* Scanner -------------------------------------------------------------------- */
+
+.scanner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+  margin-top: clamp(2rem, 5vw, 3rem);
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 380px;
+  padding: 1rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}
+
+.stage-empty {
+  align-content: center;
+  gap: 0.5rem;
+  border: 2px dashed var(--graphite);
+  background: var(--paper-raised);
+  color: var(--ink);
+  text-align: center;
+}
+
+.stage-video {
+  width: 100%;
+  max-height: 520px;
+  border-radius: 2px;
+  transform: scaleX(-1); /* selfie view; captureFrame() mirrors the photo to match */
+}
+
+.stage-image {
+  position: relative;
+  display: inline-block;
+}
+
+.stage-image img {
+  max-height: 440px;
+  border-radius: 2px;
+}
+
+/* Once the photo's size is known, the wrapper is sized to it and the photo fills it. */
+.stage-image[style] img {
+  width: 100%;
+  max-height: none;
+}
+
+/* While analysing, a scan line sweeps the photo. */
+.stage-image[data-scanning]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: var(--tape);
+  box-shadow: 0 0 18px 4px rgb(255 205 31 / 0.55);
+  animation: scan 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes scan {
+  to {
+    top: calc(100% - 3px);
+  }
+}
+
+.stage figcaption {
+  justify-self: start;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--rule);
+}
+
+.face-box {
+  position: absolute;
+  padding: 0;
+  border: 3px solid var(--paper);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.face-box[data-match] {
+  border-color: var(--tape);
+}
+
+.face-box[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 0 9999px rgb(27 36 48 / 0.35);
+}
+
+.face-tag {
+  position: absolute;
+  bottom: 100%;
+  left: -3px;
+  padding: 0 0.4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.face-box[data-match] .face-tag {
+  background: var(--tape);
+}
+
+/* Results -------------------------------------------------------------------- */
+
+.results {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.results-intro h3 {
+  font-size: 1.35rem;
+  font-weight: 720;
+  font-stretch: 80%;
+}
+
+.results-intro p {
+  margin-top: 0.5rem;
+  max-width: 46ch;
+  color: var(--graphite);
+}
+
+.results-status {
+  max-width: 52ch;
+}
+
+.results-status.error {
+  color: var(--rust);
+  font-weight: 560;
+}
+
+.fine-print {
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.85rem;
+  color: var(--graphite);
+}
+
+.face-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.face-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.face-pick[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Lineup: the closest people, standing against a height chart. */
+
+.verdict {
+  font-size: 1.5rem;
+  font-weight: 720;
+  font-stretch: 78%;
+  line-height: 1.15;
+}
+
+.lineup-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1.25rem 1rem 0;
+  list-style: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 119px, rgb(27 36 48 / 0.22) 119px 120px),
+    repeating-linear-gradient(to bottom, transparent 0 23px, var(--rule) 23px 24px),
+    var(--paper-raised);
+}
+
+.suspect-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--ink);
+  cursor: pointer;
+}
+
+.suspect-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.suspect-photo:hover img {
+  opacity: 0.88;
+}
+
+.tape {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  background: var(--tape);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 720;
+  font-stretch: 80%;
+  white-space: nowrap;
+}
+
+.suspect-photo .tape {
+  position: absolute;
+  top: 14px;
+  left: -8px;
+  right: -8px;
+  text-align: center;
+  transform: rotate(-5deg);
+  box-shadow: 0 1px 0 rgb(27 36 48 / 0.25);
+}
+
+.tape.small {
+  padding: 0 0.35rem;
+}
+
+/* The floor: a solid band under the wall, spanning the gaps between columns. */
+.suspect-caption {
+  margin-inline: -0.5rem;
+  padding: 0.6rem 0.5rem 0.9rem;
+  border-top: 2px solid var(--ink);
+  background: var(--paper-raised);
+}
+
+.suspect:first-child .suspect-caption {
+  margin-left: -1rem;
+  padding-left: 1rem;
+}
+
+.suspect:last-child .suspect-caption {
+  margin-right: -1rem;
+  padding-right: 1rem;
+}
+
+.suspect-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 620;
+  line-height: 1.25;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.meter-track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rule);
+}
+
+.meter-threshold {
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  background: var(--ink);
+}
+
+.meter-mark {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--paper-raised);
+  border-radius: 50%;
+  background: var(--graphite);
+  transform: translate(-50%, -50%);
+}
+
+.meter-mark[data-under] {
+  border-color: var(--ink);
+  background: var(--tape);
+}
+
+.meter-value {
+  font-size: 0.85rem;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--graphite);
+}
+
+/* Wanted list ---------------------------------------------------------------- */
+
+.wanted {
+  margin-top: 2rem;
+}
+
+.search {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 420px;
+  font-size: 0.9rem;
+  font-weight: 620;
+}
+
+.search input {
+  padding: 0.65rem 0.85rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.portraits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 2rem 1.25rem;
+  margin-block: 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.portraits[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.portrait {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.portrait img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+.portrait-name {
+  margin-top: 0.6rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.portrait:hover .portrait-name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.portrait-alias {
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.portrait-status {
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  color: var(--graphite);
+}
+
+/* How it works --------------------------------------------------------------- */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 4vw, 3rem);
+  margin-top: 2rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: block;
+  font-size: 3.5rem;
+  font-weight: 820;
+  font-stretch: 64%;
+  line-height: 1;
+}
+
+.steps h3 {
+  margin-top: 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 720;
+  font-stretch: 80%;
+}
+
+.steps p {
+  margin-top: 0.5rem;
+  max-width: 40ch;
+  color: var(--graphite);
+}
+
+.stack {
+  margin-top: 2.5rem;
+  max-width: 60ch;
+}
+
+/* Person dialog -------------------------------------------------------------- */
+
+.person-dialog {
+  width: min(900px, 100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border: 0;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.person-dialog::backdrop {
+  background: rgb(27 36 48 / 0.65);
+}
+
+.dialog-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialog-close:hover {
+  background: rgb(27 36 48 / 0.08);
+}
+
+.person {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  align-items: start;
+}
+
+.person-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: var(--ink);
+}
+
+.person-body h2 {
+  padding-right: 2.5rem;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 780;
+  font-stretch: 70%;
+}
+
+.person-fields {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.person-fields div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.person-fields dt {
+  font-size: 0.9rem;
+  font-weight: 620;
+  color: var(--graphite);
+}
+
+.person-fields dd {
+  white-space: pre-line;
+}
+
+.person-history {
+  margin-top: 1.25rem;
+}
+
+.person-history summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.person-history p {
+  margin-top: 0.75rem;
+  max-width: 68ch;
+  white-space: pre-line;
+}
+
+.person-note {
+  margin-top: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--graphite);
+}
+
+/* Offline notice ------------------------------------------------------------- */
+
+.offline {
+  margin-top: clamp(2rem, 5vw, 3rem);
+  max-width: 60ch;
+  padding: 1.5rem;
+  border: 2px dashed var(--graphite);
+  border-radius: 6px;
+  background: var(--paper-raised);
+}
+
+.offline-note {
+  margin-top: 2rem;
+  color: var(--graphite);
+}
+
+.offline h3 {
+  font-size: 1.35rem;
+  font-weight: 720;
+  font-stretch: 80%;
+}
+
+.offline p {
+  margin-top: 0.5rem;
+  color: var(--graphite);
+}
+
+/* Small screens -------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .scanner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .stage {
+    min-height: 260px;
+  }
+
+  .lineup-wall {
+    gap: 0.6rem;
+    padding-inline: 0.6rem;
+  }
+
+  .suspect-caption {
+    margin-inline: -0.3rem;
+    padding-inline: 0.3rem;
+  }
+
+  .suspect:first-child .suspect-caption {
+    margin-left: -0.6rem;
+    padding-left: 0.6rem;
+  }
+
+  .suspect:last-child .suspect-caption {
+    margin-right: -0.6rem;
+    padding-right: 0.6rem;
+  }
+
+  .person {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .person-photo {
+    max-width: 220px;
+  }
+
+  .person-fields div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-image[data-scanning]::after {
+    animation: none;
+    inset: 0;
+    height: auto;
+    background: rgb(255 205 31 / 0.18);
+    box-shadow: none;
+  }
+}
