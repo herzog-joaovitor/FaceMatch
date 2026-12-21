@@ -1,0 +1,5 @@
+# Caddy sets X-Forwarded-For to the real client address, which the API's rate limiter uses.
+{$API_HOST} {
+	encode gzip
+	reverse_proxy api:7860
+}

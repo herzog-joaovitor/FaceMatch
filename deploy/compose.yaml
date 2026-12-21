@@ -1,0 +1,29 @@
+# Runs the FaceMatch API behind Caddy, which serves it over HTTPS (Let's Encrypt).
+# Usage: cp .env.example .env, set API_HOST and FRONTEND_ORIGIN, then: docker compose up -d --build
+services:
+  api:
+    build: ../backend
+    restart: unless-stopped
+    environment:
+      FACEMATCH_CORS_ORIGINS: '["${FRONTEND_ORIGIN:?set FRONTEND_ORIGIN}"]'
+    expose:
+      - "7860"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_HOST: ${API_HOST:?set API_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
