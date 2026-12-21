@@ -1,10 +1,22 @@
 # FaceMatch
 
-Face recognition against Rio de Janeiro's public wanted-persons list.
+**Face recognition against Rio de Janeiro's public wanted-persons list.**
+
+**[Live demo](https://jvfnhc-facematch.static.hf.space)** · [API docs](https://api.64-181-171-239.sslip.io/docs) · [How it works](#how-it-works) · [Choosing the threshold](#choosing-the-threshold)
 
 FaceMatch collects the wanted list published by [Disque Denúncia](https://www.disquedenuncia.org.br/novo-procurados) and builds a face index from it. A web app lets anyone upload a photo or use their camera: every face found is shown with the closest people on the list, how close each one is, and whether any is close enough to count as a possible match.
 
 Built by [Leonan Maycon](https://github.com/LeonanMaycon) and [João Vitor](https://github.com/herzog-joaovitor) as our undergraduate thesis project (TCC).
+
+## Highlights
+
+- **End-to-end pipeline:** a scraper, an offline indexing step, a REST API and a web app, each with its own tests.
+- **Fast matching:** each search is one vectorised cosine-distance comparison against every stored face, so it stays a single matrix product however long the list grows.
+- **A threshold chosen from data:** measured on the real list rather than taken from the library's default, to keep false matches at zero (see [below](#choosing-the-threshold)).
+- **Multi-face photos:** every face in an image is detected, boxed and matched separately.
+- **Bilingual interface:** Brazilian Portuguese by default, with a one-click switch to English.
+- **Privacy by design:** uploaded photos are analysed in memory, never stored, and each visitor is rate-limited.
+- **Self-hosted for free:** Docker Compose and Caddy (automatic HTTPS) on an Oracle Cloud Always Free server, with the frontend on a static host.
 
 ## How it works
 
@@ -19,11 +31,11 @@ flowchart LR
 
 1. **Scrape.** Download each person's details and photo into SQLite. People who are no longer listed (e.g. because they were captured) are removed.
 2. **Index.** Run each photo through [DeepFace](https://github.com/serengil/deepface) (Facenet512 by default) to get a 512-dimension embedding, computed once and stored.
-3. **Recognise.** Detect the faces in an uploaded image, embed them, and find their nearest neighbours by cosine distance. A match is reported when the distance is under 0.20. Each search is one vectorised comparison, however many people are indexed.
+3. **Recognise.** Detect the faces in an uploaded image, embed them, and find their nearest neighbours by cosine distance. A match is reported when the distance is under 0.20.
 
 ### Choosing the threshold
 
-DeepFace recommends 0.30 for Facenet512. On this dataset, that would let one in five listed people "match" someone *else* on the list, which is not acceptable for a public demo about wanted persons. I measured both detectors over all 192 photos:
+DeepFace recommends 0.30 for Facenet512. On this dataset, that would let one in five listed people "match" someone *else* on the list, which is not acceptable for a public demo about wanted persons. We measured both detectors over all 192 photos:
 
 | Detector        | Different people under 0.30 | Different people under 0.20 | Altered copies still matched at 0.20 |
 | --------------- | --------------------------- | --------------------------- | ------------------------------------ |
@@ -34,11 +46,15 @@ DeepFace recommends 0.30 for Facenet512. On this dataset, that would let one in 
 
 ## Tech stack
 
-- **Backend:** Python 3.12, FastAPI, DeepFace (TensorFlow), OpenCV, SQLite, httpx and BeautifulSoup
-- **Frontend:** React 19, TypeScript, Vite
-- **Quality:** pytest, Vitest and Testing Library, Ruff, oxlint, GitHub Actions
+| Area       | Tools                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Backend    | Python 3.12, FastAPI, DeepFace (TensorFlow), OpenCV, NumPy, SQLite     |
+| Scraping   | httpx, BeautifulSoup                                                   |
+| Frontend   | React 19, TypeScript, Vite                                             |
+| Quality    | pytest, Vitest, Testing Library, Ruff, oxlint                          |
+| Deployment | Docker, Docker Compose, Caddy, Oracle Cloud, Hugging Face static Space |
 
-## Getting started
+## Running it locally
 
 You need [uv](https://docs.astral.sh/uv/) and Node.js 22+.
 
@@ -55,7 +71,7 @@ uv run facematch serve       # API on http://127.0.0.1:8000, docs at /docs
 Run the checks:
 
 ```bash
-uv run pytest
+uv run pytest                # no TensorFlow needed: the face engine is faked
 uv run ruff check . && uv run ruff format --check .
 ```
 
@@ -72,7 +88,7 @@ npm test && npm run lint     # checks
 
 ## API
 
-Interactive OpenAPI docs are served at `/docs` once the server is running.
+Interactive OpenAPI docs are served at `/docs` ([live](https://api.64-181-171-239.sslip.io/docs)).
 
 | Method | Endpoint                  | Description                                                  |
 | ------ | ------------------------- | ------------------------------------------------------------ |
@@ -124,26 +140,49 @@ CORS allows `localhost:5173` (Vite) and `localhost:3000` by default.
 
 Settings come from environment variables or `backend/.env` (see [`.env.example`](backend/.env.example)).
 
-| Variable                       | Default                   | Description                                         |
-| ------------------------------ | ------------------------- | --------------------------------------------------- |
-| `FACEMATCH_DATA_DIR`           | `data`                    | Where the database and photos are stored            |
-| `FACEMATCH_MODEL_NAME`         | `Facenet512`              | Any DeepFace model (`ArcFace`, `VGG-Face`, …)        |
-| `FACEMATCH_DETECTOR_BACKEND`   | `yunet`                   | Face detector (`opencv`, `retinaface`, `mtcnn`, …)   |
-| `FACEMATCH_DISTANCE_THRESHOLD` | `0.20`                    | Maximum cosine distance for a match (see above)     |
-| `FACEMATCH_CORS_ORIGINS`       | Vite and CRA dev servers  | JSON list of allowed frontend origins               |
-| `FACEMATCH_REQUEST_DELAY`      | `0.5`                     | Seconds between requests while scraping             |
-| `FACEMATCH_RECOGNIZE_PER_MINUTE` | `20`                    | Recognitions allowed per visitor per minute (0 = no limit) |
+| Variable                         | Default                  | Description                                                |
+| -------------------------------- | ------------------------ | ---------------------------------------------------------- |
+| `FACEMATCH_DATA_DIR`             | `data`                   | Where the database and photos are stored                   |
+| `FACEMATCH_MODEL_NAME`           | `Facenet512`             | Any DeepFace model (`ArcFace`, `VGG-Face`, …)              |
+| `FACEMATCH_DETECTOR_BACKEND`     | `yunet`                  | Face detector (`opencv`, `retinaface`, `mtcnn`, …)         |
+| `FACEMATCH_DISTANCE_THRESHOLD`   | `0.20`                   | Maximum cosine distance for a match (see above)            |
+| `FACEMATCH_CORS_ORIGINS`         | Vite and CRA dev servers | JSON list of allowed frontend origins                      |
+| `FACEMATCH_REQUEST_DELAY`        | `0.5`                    | Seconds between requests while scraping                    |
+| `FACEMATCH_RECOGNIZE_PER_MINUTE` | `20`                     | Recognitions allowed per visitor per minute (0 = no limit) |
 
 Changing the model or detector needs a new `facematch index`. Embeddings are stored per model and detector, so you can switch back and forth.
+
+## Deployment
+
+The live demo runs at no cost:
+
+- **Backend:** [`deploy/`](deploy/) runs the API with Docker Compose on an Oracle Cloud Always Free server (Ampere ARM), behind [Caddy](https://caddyserver.com/), which gets and renews the HTTPS certificate on its own. It needs about 1 GB of RAM.
+- **Frontend:** a static build served by a [Hugging Face static Space](https://huggingface.co/docs/hub/spaces-sdks-static).
+
+To deploy the backend on any server with Docker, open ports 80 and 443, point a hostname at it, then:
+
+```bash
+cd deploy
+cp .env.example .env         # set API_HOST and FRONTEND_ORIGIN
+docker compose up -d --build
+```
+
+The image scrapes the list and indexes the faces at build time. To refresh the data, rebuild without the cache:
+
+```bash
+docker compose build --no-cache api && docker compose up -d
+```
+
+To build the frontend, set `VITE_API_URL` to the backend's URL, then serve `dist/` from any static host:
+
+```bash
+cd frontend
+VITE_API_URL=https://api.example.com npm run build
+```
 
 ## Project structure
 
 ```
-frontend/
-└── src/
-    ├── api.ts           # Typed API client
-    ├── App.tsx          # Page layout
-    └── components/      # Scanner (upload/camera), Lineup (results), WantedList, PersonDialog
 backend/
 ├── src/facematch/
 │   ├── api.py           # FastAPI app and routes
@@ -153,23 +192,25 @@ backend/
 │   ├── models.py        # Pydantic models
 │   ├── recognition.py   # Face detection, embeddings, nearest-neighbour search
 │   └── scraper.py       # Wanted-list scraper
-├── tests/               # pytest suite (no TensorFlow needed: the face engine is faked)
+├── tests/               # pytest suite
 └── Dockerfile           # Production image with the data and embeddings built in
+frontend/
+└── src/
+    ├── api.ts           # Typed API client
+    ├── i18n.tsx         # Interface text in Portuguese and English
+    ├── App.tsx          # Page layout
+    └── components/      # Scanner (upload/camera), Lineup (results), WantedList, PersonDialog, language switch
+deploy/
+├── compose.yaml         # API + Caddy
+└── Caddyfile            # HTTPS reverse proxy
 ```
-
-## Deployment
-
-The frontend is a static site; the backend needs about 2 GB of RAM for TensorFlow.
-
-- **Backend:** build `backend/Dockerfile` on any container host. It listens on port 7860, the default for a [Hugging Face Space](https://huggingface.co/docs/hub/spaces-sdks-docker), which runs it for free. The image scrapes the list and indexes the faces at build time, so rebuild it to refresh the data. Set `FACEMATCH_CORS_ORIGINS` to the frontend's URL.
-- **Frontend:** `npm run build` in `frontend/` with `VITE_API_URL` set to the backend's URL, then serve `dist/` from any static host (Vercel, Netlify, GitHub Pages…).
 
 ## Responsible use
 
 This is an academic project. The data is public, but it describes real people.
 
 - Uploaded photos are analysed in memory and never stored, and each visitor is rate-limited.
-- Scraped data and photos stay local (`data/` is git-ignored) and are never committed.
+- Scraped data and photos stay on the server (`data/` is git-ignored) and are never committed.
 - Only what matching needs is stored. ID numbers and warrant details are not stored.
 - Face recognition makes mistakes, and it is less accurate for some demographics. A match is a lead to check against the official source, never an identification.
 
