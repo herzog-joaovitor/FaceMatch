@@ -35,6 +35,8 @@ flowchart LR
 3. **Recognise.** Detect the faces in an uploaded image, embed them, and find their nearest neighbours by cosine distance. A match is reported when the distance is under 0.20.
 4. **Live mode.** In the browser, [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector)'s BlazeFace detector finds faces on every camera frame, and a small tracker keeps each face's box steady as it moves. A crop of each face goes through step 3 when it first appears, then again every few seconds, so the server only ever sees occasional small images, never a video stream.
 
+   Detection runs on the CPU, on a copy of each frame scaled down to 480 pixels: a few milliseconds per frame, even on phones. MediaPipe's GPU mode is avoided on purpose, because on many phone GPUs it silently finds no faces. Add `?debug` to the page's URL to see the detector's input size, speed and confidence under the video.
+
 ### Choosing the threshold
 
 DeepFace recommends 0.30 for Facenet512. On this dataset, that would let one in five listed people "match" someone *else* on the list, which is not acceptable for a public demo about wanted persons. We measured both detectors over all 192 photos:

@@ -497,6 +497,13 @@ main,
   opacity: 0.75;
 }
 
+.live-debug {
+  margin-top: 0.5rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--rule);
+}
+
 /* Lineup: the closest people, standing against a height chart. */
 
 .verdict {
@@ -561,6 +568,8 @@ main,
   left: -8px;
   right: -8px;
   text-align: center;
+  white-space: normal; /* longer labels (e.g. in Portuguese) wrap on narrow photos */
+  line-height: 1.15;
   transform: rotate(-5deg);
   box-shadow: 0 1px 0 rgb(27 36 48 / 0.25);
 }
