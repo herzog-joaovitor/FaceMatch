@@ -14,6 +14,7 @@ Built by [Leonan Maycon](https://github.com/LeonanMaycon) and [João Vitor](http
 - **Fast matching:** each search is one vectorised cosine-distance comparison against every stored face, so it stays a single matrix product however long the list grows.
 - **A threshold chosen from data:** measured on the real list rather than taken from the library's default, to keep false matches at zero (see [below](#choosing-the-threshold)).
 - **Multi-face photos:** every face in an image is detected, boxed and matched separately.
+- **Live camera mode:** faces are detected and followed in the browser on every frame (MediaPipe, WebAssembly), and each one is sent for recognition every few seconds, within the API's rate limit.
 - **Bilingual interface:** Brazilian Portuguese by default, with a one-click switch to English.
 - **Privacy by design:** uploaded photos are analysed in memory, never stored, and each visitor is rate-limited.
 - **Self-hosted for free:** Docker Compose and Caddy (automatic HTTPS) on an Oracle Cloud Always Free server, with the frontend on a static host.
@@ -32,6 +33,7 @@ flowchart LR
 1. **Scrape.** Download each person's details and photo into SQLite. People who are no longer listed (e.g. because they were captured) are removed.
 2. **Index.** Run each photo through [DeepFace](https://github.com/serengil/deepface) (Facenet512 by default) to get a 512-dimension embedding, computed once and stored.
 3. **Recognise.** Detect the faces in an uploaded image, embed them, and find their nearest neighbours by cosine distance. A match is reported when the distance is under 0.20.
+4. **Live mode.** In the browser, [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector)'s BlazeFace detector finds faces on every camera frame, and a small tracker keeps each face's box steady as it moves. A crop of each face goes through step 3 when it first appears, then again every few seconds, so the server only ever sees occasional small images, never a video stream.
 
 ### Choosing the threshold
 
@@ -50,7 +52,7 @@ DeepFace recommends 0.30 for Facenet512. On this dataset, that would let one in 
 | ---------- | ---------------------------------------------------------------------- |
 | Backend    | Python 3.12, FastAPI, DeepFace (TensorFlow), OpenCV, NumPy, SQLite     |
 | Scraping   | httpx, BeautifulSoup                                                   |
-| Frontend   | React 19, TypeScript, Vite                                             |
+| Frontend   | React 19, TypeScript, Vite, MediaPipe Tasks (WebAssembly)              |
 | Quality    | pytest, Vitest, Testing Library, Ruff, oxlint                          |
 | Deployment | Docker, Docker Compose, Caddy, Oracle Cloud, Hugging Face static Space |
 
@@ -198,8 +200,9 @@ frontend/
 └── src/
     ├── api.ts           # Typed API client
     ├── i18n.tsx         # Interface text in Portuguese and English
+    ├── live/tracker.ts  # Follows faces across video frames, schedules recognitions
     ├── App.tsx          # Page layout
-    └── components/      # Scanner (upload/camera), Lineup (results), WantedList, PersonDialog, language switch
+    └── components/      # Scanner (upload/camera), LiveCamera, Lineup (results), WantedList, PersonDialog, language switch
 deploy/
 ├── compose.yaml         # API + Caddy
 └── Caddyfile            # HTTPS reverse proxy
@@ -210,6 +213,7 @@ deploy/
 This is an academic project. The data is public, but it describes real people.
 
 - Uploaded photos are analysed in memory and never stored, and each visitor is rate-limited.
+- Live mode runs on the visitor's own camera, as a demonstration. It is not built or meant for surveillance cameras: at that scale, even a very low false-match rate would flag innocent people every day.
 - Scraped data and photos stay on the server (`data/` is git-ignored) and are never committed.
 - Only what matching needs is stored. ID numbers and warrant details are not stored.
 - Face recognition makes mistakes, and it is less accurate for some demographics. A match is a lead to check against the official source, never an identification.

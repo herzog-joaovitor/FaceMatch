@@ -451,6 +451,52 @@ main,
   color: var(--paper);
 }
 
+/* Live camera: boxes follow each face; the label above says who it looks like. */
+.live-view {
+  position: relative;
+  width: 100%;
+}
+
+.live-view .stage-video {
+  display: block;
+  height: 100%;
+  max-height: none;
+}
+
+.live-box {
+  position: absolute;
+  border: 3px solid var(--paper);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.live-box[data-match] {
+  border-color: var(--tape);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.live-label {
+  position: absolute;
+  bottom: 100%;
+  left: -3px;
+  margin-bottom: 3px;
+  padding: 0.05rem 0.4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-stretch: 85%;
+  white-space: nowrap;
+}
+
+.live-box[data-match] .live-label {
+  background: var(--tape);
+}
+
+.live-label[data-checking] {
+  opacity: 0.75;
+}
+
 /* Lineup: the closest people, standing against a height chart. */
 
 .verdict {

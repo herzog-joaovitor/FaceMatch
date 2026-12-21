@@ -46,3 +46,22 @@ export async function mirroredCopy(image: Blob): Promise<Blob> {
   bitmap.close();
   return canvasToBlob(canvas);
 }
+
+/**
+ * Crop a region of the current video frame (in video pixels, unmirrored), scaled down so its
+ * longer side is at most ``maxSide`` pixels.
+ */
+export function captureRegion(
+  video: HTMLVideoElement,
+  region: { x: number; y: number; w: number; h: number },
+  maxSide = 480,
+): Promise<Blob> {
+  const scale = Math.min(1, maxSide / Math.max(region.w, region.h));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(region.w * scale);
+  canvas.height = Math.round(region.h * scale);
+  canvas
+    .getContext("2d")!
+    .drawImage(video, region.x, region.y, region.w, region.h, 0, 0, canvas.width, canvas.height);
+  return canvasToBlob(canvas);
+}

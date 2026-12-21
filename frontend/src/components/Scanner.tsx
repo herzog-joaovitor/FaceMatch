@@ -3,6 +3,7 @@ import { apiUrl, listPersons, recognize, type RecognitionResult } from "../api";
 import { errorMessage, useLanguage } from "../i18n";
 import { captureFrame, mirroredCopy } from "../images";
 import { Lineup } from "./Lineup";
+import { LiveCamera, type LiveStatus } from "./LiveCamera";
 
 interface Source {
   url: string;
@@ -12,6 +13,7 @@ interface Source {
 type State =
   | { kind: "idle" }
   | { kind: "camera" }
+  | { kind: "live" }
   | { kind: "analyzing"; source: Source }
   | { kind: "done"; source: Source; result: RecognitionResult }
   | { kind: "error"; source?: Source; message: string };
@@ -28,6 +30,7 @@ export function Scanner({ indexed, onOpenPerson }: {
   const [state, setState] = useState<State>({ kind: "idle" });
   const [selected, setSelected] = useState(0);
   const [imageSize, setImageSize] = useState<{ w: number; h: number } | null>(null);
+  const [liveStatus, setLiveStatus] = useState<LiveStatus | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -103,6 +106,12 @@ export function Scanner({ indexed, onOpenPerson }: {
     if (videoRef.current) await analyze(await captureFrame(videoRef.current), t.scanner.cameraCaption);
   }
 
+  function startLive() {
+    stopCamera();
+    setLiveStatus(null);
+    setState({ kind: "live" });
+  }
+
   function openFile(file: File | undefined) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
@@ -137,6 +146,9 @@ export function Scanner({ indexed, onOpenPerson }: {
       <button type="button" className="button" onClick={startCamera} disabled={busy}>
         {t.scanner.useCamera}
       </button>
+      <button type="button" className="button" onClick={startLive} disabled={busy}>
+        {t.scanner.live.start}
+      </button>
       <input
         ref={fileRef}
         type="file"
@@ -153,7 +165,23 @@ export function Scanner({ indexed, onOpenPerson }: {
   return (
     <div className="scanner">
       <div className="stage-column" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
-        {state.kind === "camera" ? (
+        {state.kind === "live" ? (
+          <>
+            <LiveCamera
+              onStatus={setLiveStatus}
+              onFatal={(message) => setState({ kind: "error", message })}
+            />
+            <div className="actions">
+              <button
+                type="button"
+                className="button primary"
+                onClick={() => setState({ kind: "idle" })}
+              >
+                {t.scanner.live.stop}
+              </button>
+            </div>
+          </>
+        ) : state.kind === "camera" ? (
           <>
             <div className="stage">
               <video ref={videoRef} className="stage-video" autoPlay playsInline muted />
@@ -250,6 +278,9 @@ export function Scanner({ indexed, onOpenPerson }: {
             <p>{t.scanner.resultsIntro}</p>
           </div>
         )}
+        {state.kind === "live" && (
+          <LiveResults status={liveStatus} indexed={indexed} onOpenPerson={onOpenPerson} />
+        )}
         {result && result.faces.length === 0 && (
           <p className="results-status">{t.scanner.noFace}</p>
         )}
@@ -276,8 +307,40 @@ export function Scanner({ indexed, onOpenPerson }: {
             onOpenPerson={onOpenPerson}
           />
         )}
-        <p className="fine-print">{t.scanner.finePrint}</p>
+        <p className="fine-print">
+          {state.kind === "live" ? t.scanner.live.note : t.scanner.finePrint}
+        </p>
       </div>
     </div>
+  );
+}
+
+/** The results panel in live mode: what the camera sees, then the latest lineup for the main face. */
+function LiveResults({ status, indexed, onOpenPerson }: {
+  status: LiveStatus | null;
+  indexed?: number;
+  onOpenPerson: (id: number) => void;
+}) {
+  const { t } = useLanguage();
+  if (!status || status.phase === "starting") {
+    return <p className="results-status">{t.scanner.live.starting}</p>;
+  }
+  return (
+    <>
+      {status.error && (
+        <p className="results-status error" role="alert">
+          {status.error}
+        </p>
+      )}
+      {status.faces === 0 ? (
+        <p className="results-status">{t.scanner.live.looking}</p>
+      ) : status.focus === undefined ? (
+        <p className="results-status">{t.scanner.analyzing(indexed)}</p>
+      ) : status.focus === null ? (
+        <p className="results-status">{t.scanner.noFace}</p>
+      ) : (
+        <Lineup face={status.focus} threshold={status.threshold} onOpenPerson={onOpenPerson} />
+      )}
+    </>
   );
 }

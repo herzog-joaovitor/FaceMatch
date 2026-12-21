@@ -69,6 +69,17 @@ const en = {
     matchTag: "Match",
     finePrint:
       "Photos are analysed in memory and never stored. A match means two faces look alike to the model, not that they belong to the same person.",
+    live: {
+      start: "Live camera",
+      stop: "Stop live camera",
+      starting: "Starting the camera and loading the face detector…",
+      looking: "Looking for a face. Face the camera in good light.",
+      checking: "Checking…",
+      unclear: "Face unclear",
+      noMatch: "No match",
+      detectorFailed: "The face detector couldn't start in this browser. Upload a photo instead.",
+      note: "Live mode follows faces in your browser and sends a crop of each face to the server every few seconds. Nothing is stored. This is a demonstration on your own camera, not a surveillance tool.",
+    },
   },
 
   lineup: {
@@ -217,6 +228,17 @@ const pt: Messages = {
     matchTag: "Compatível",
     finePrint:
       "As fotos são analisadas em memória e nunca armazenadas. Uma correspondência significa que dois rostos parecem semelhantes para o modelo, não que sejam da mesma pessoa.",
+    live: {
+      start: "Câmera ao vivo",
+      stop: "Parar câmera ao vivo",
+      starting: "Iniciando a câmera e carregando o detector de rostos…",
+      looking: "Procurando um rosto. Fique de frente para a câmera, em boa luz.",
+      checking: "Comparando…",
+      unclear: "Rosto pouco nítido",
+      noMatch: "Sem correspondência",
+      detectorFailed: "O detector de rostos não pôde iniciar neste navegador. Envie uma foto.",
+      note: "O modo ao vivo acompanha os rostos no seu navegador e envia um recorte de cada rosto ao servidor a cada poucos segundos. Nada é armazenado. É uma demonstração com a sua própria câmera, não uma ferramenta de vigilância.",
+    },
   },
 
   lineup: {
