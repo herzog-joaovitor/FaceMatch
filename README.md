@@ -1,5 +1,7 @@
 # FaceMatch
 
+[![CI](https://github.com/herzog-joaovitor/FaceMatch/actions/workflows/ci.yml/badge.svg)](https://github.com/herzog-joaovitor/FaceMatch/actions/workflows/ci.yml)
+
 **Face recognition against Rio de Janeiro's public wanted-persons list.**
 
 **[Live demo](https://facematch.joaovitor-herzog.com)** · [API docs](https://api.64-181-171-239.sslip.io/docs) · [How it works](#how-it-works) · [Choosing the threshold](#choosing-the-threshold)
@@ -161,8 +163,8 @@ Changing the model or detector needs a new `facematch index`. Embeddings are sto
 
 The live demo runs at no cost:
 
-- **Backend:** [`deploy/`](deploy/) runs the API with Docker Compose on an Oracle Cloud Always Free server (Ampere ARM), behind [Caddy](https://caddyserver.com/), which gets and renews the HTTPS certificate on its own. It needs about 1 GB of RAM.
-- **Frontend:** [Cloudflare Pages](https://pages.cloudflare.com/), connected to this repository: every push to `main` builds `frontend/` and deploys it. [`frontend/public/_headers`](frontend/public/_headers) lets browsers cache the hashed assets for a year.
+- **Backend:** [`deploy/`](deploy/) runs the API with Docker Compose on an Oracle Cloud Always Free server (Ampere ARM), behind [Caddy](https://caddyserver.com/), which gets and renews the HTTPS certificate on its own. It needs about 1 GB of RAM. The server follows `main` and updates itself once the tests pass.
+- **Frontend:** [Cloudflare Pages](https://pages.cloudflare.com/), connected to this repository: every push to `main` tests and builds `frontend/`, then deploys it. [`frontend/public/_headers`](frontend/public/_headers) lets browsers cache the hashed assets for a year.
 
 To deploy the backend on any server with Docker, open ports 80 and 443, point a hostname at it, then:
 
