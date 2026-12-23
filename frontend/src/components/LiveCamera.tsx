@@ -3,7 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, recognize, type DetectedFace } from "../api";
 import { errorMessage, useLanguage } from "../i18n";
 import { captureRegion } from "../images";
-import { cropRect, focusTrack, nextToCheck, updateTracks, type Rect, type Track } from "../live/tracker";
+import {
+  cropRect,
+  focusTrack,
+  nextToCheck,
+  updateTracks,
+  type Rect,
+  type Track,
+} from "../live/tracker";
 
 const MODEL_PATH = "/models/blaze_face_short_range.tflite";
 // MediaPipe's WebAssembly runtime (14 MB) comes from jsDelivr, which serves it Brotli-compressed
@@ -84,7 +91,10 @@ function largest(faces: DetectedFace[]): DetectedFace | null {
  * Live camera view: faces are detected in the browser on every frame and followed with a box,
  * and each one is sent (as a crop) for recognition every few seconds.
  */
-export function LiveCamera({ onStatus, onFatal }: {
+export function LiveCamera({
+  onStatus,
+  onFatal,
+}: {
   onStatus: (status: LiveStatus) => void;
   onFatal: (message: string) => void;
 }) {
@@ -205,12 +215,16 @@ export function LiveCamera({ onStatus, onFatal }: {
         });
       } catch (e) {
         const blocked = e instanceof DOMException && e.name === "NotAllowedError";
-        if (!cancelled) latest.current.onFatal(blocked ? t.scanner.cameraBlocked : t.scanner.noCamera);
+        if (!cancelled)
+          latest.current.onFatal(blocked ? t.scanner.cameraBlocked : t.scanner.noCamera);
         return;
       }
       if (cancelled) {
         stream.getTracks().forEach((track) => track.stop());
-        void loading.then((d) => d.close(), () => {});
+        void loading.then(
+          (d) => d.close(),
+          () => {},
+        );
         return;
       }
       const video = videoRef.current!;
@@ -247,7 +261,10 @@ export function LiveCamera({ onStatus, onFatal }: {
         className="live-view"
         style={
           size
-            ? { aspectRatio: `${size.w} / ${size.h}`, width: `min(100%, ${(VIEW_HEIGHT * size.w) / size.h}px)` }
+            ? {
+                aspectRatio: `${size.w} / ${size.h}`,
+                width: `min(100%, ${(VIEW_HEIGHT * size.w) / size.h}px)`,
+              }
             : undefined
         }
       >

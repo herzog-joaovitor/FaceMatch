@@ -55,7 +55,7 @@ DeepFace recommends 0.30 for Facenet512. On this dataset, that would let one in 
 | Backend    | Python 3.12, FastAPI, DeepFace (TensorFlow), OpenCV, NumPy, SQLite     |
 | Scraping   | httpx, BeautifulSoup                                                   |
 | Frontend   | React 19, TypeScript, Vite, MediaPipe Tasks (WebAssembly)              |
-| Quality    | pytest, Vitest, Testing Library, Ruff, oxlint                          |
+| Quality    | pytest, Vitest, Testing Library, Ruff, oxlint, Prettier                          |
 | Deployment | Docker, Docker Compose, Caddy, Oracle Cloud, Cloudflare Pages          |
 
 ## Running it locally
@@ -88,6 +88,7 @@ cd frontend
 npm install
 npm run dev                  # http://localhost:5173, proxies /api to the backend
 npm test && npm run lint     # checks
+npm run format               # Prettier
 ```
 
 ## API

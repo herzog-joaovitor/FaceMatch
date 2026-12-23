@@ -5,7 +5,9 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("api", () => {
   it("builds query strings", async () => {
-    const fetch = vi.fn().mockResolvedValue(Response.json({ items: [], total: 0, limit: 5, offset: 10 }));
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(Response.json({ items: [], total: 0, limit: 5, offset: 10 }));
     vi.stubGlobal("fetch", fetch);
 
     await listPersons({ q: "silva", limit: 5, offset: 10 });

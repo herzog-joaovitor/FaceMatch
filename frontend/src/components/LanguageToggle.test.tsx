@@ -7,7 +7,14 @@ import { LanguageToggle } from "./LanguageToggle";
 import { Lineup } from "./Lineup";
 
 const fulano = {
-  person: { id: 1, name: "Fulano de Tal", nickname: null, status: null, faction: null, photo: "/p" },
+  person: {
+    id: 1,
+    name: "Fulano de Tal",
+    nickname: null,
+    status: null,
+    faction: null,
+    photo: "/p",
+  },
   distance: 0.12,
 };
 const face: DetectedFace = { box: { x: 0, y: 0, w: 1, h: 1 }, match: fulano, candidates: [fulano] };
