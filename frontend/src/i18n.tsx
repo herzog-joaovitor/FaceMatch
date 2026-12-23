@@ -24,8 +24,8 @@ const en = {
     lede: (persons: number | undefined, link: Link) => (
       <>
         Upload a photo or use your camera. FaceMatch finds every face in it and compares each one
-        with the {persons ? `${persons} people` : "people"} that {link("Disque Denúncia")}{" "}
-        currently lists as wanted in Rio de Janeiro.
+        with the {persons ? `${persons} people` : "people"} that {link("Disque Denúncia")} currently
+        lists as wanted in Rio de Janeiro.
       </>
     ),
   },

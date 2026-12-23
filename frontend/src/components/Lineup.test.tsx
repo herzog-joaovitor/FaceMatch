@@ -31,7 +31,11 @@ describe("Lineup", () => {
   });
 
   it("says so when no one is close enough", () => {
-    const face: DetectedFace = { box: { x: 0, y: 0, w: 1, h: 1 }, match: null, candidates: [beltrano] };
+    const face: DetectedFace = {
+      box: { x: 0, y: 0, w: 1, h: 1 },
+      match: null,
+      candidates: [beltrano],
+    };
     render(<Lineup face={face} threshold={0.2} onOpenPerson={() => {}} />);
 
     expect(screen.getByText(/No one on the list is close enough/)).toBeInTheDocument();
@@ -40,7 +44,11 @@ describe("Lineup", () => {
 
   it("opens a candidate's details", () => {
     const onOpenPerson = vi.fn();
-    const face: DetectedFace = { box: { x: 0, y: 0, w: 1, h: 1 }, match: null, candidates: [beltrano] };
+    const face: DetectedFace = {
+      box: { x: 0, y: 0, w: 1, h: 1 },
+      match: null,
+      candidates: [beltrano],
+    };
     render(<Lineup face={face} threshold={0.2} onOpenPerson={onOpenPerson} />);
 
     fireEvent.click(screen.getByRole("button", { name: "View details for Beltrano da Silva" }));

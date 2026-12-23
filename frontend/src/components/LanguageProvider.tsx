@@ -2,7 +2,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { LanguageContext, messages, type Lang } from "../i18n";
 
 /** Provides the interface language: Brazilian Portuguese unless ``initial`` says otherwise. */
-export function LanguageProvider({ initial = "pt", children }: {
+export function LanguageProvider({
+  initial = "pt",
+  children,
+}: {
   initial?: Lang;
   children: ReactNode;
 }) {

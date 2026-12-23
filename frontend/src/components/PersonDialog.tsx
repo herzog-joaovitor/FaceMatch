@@ -15,7 +15,10 @@ const FIELDS = [
   "crimes",
 ] as const satisfies readonly (keyof Person)[];
 
-export function PersonDialog({ personId, onClose }: {
+export function PersonDialog({
+  personId,
+  onClose,
+}: {
   personId: number | null;
   onClose: () => void;
 }) {

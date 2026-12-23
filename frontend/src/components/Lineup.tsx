@@ -14,14 +14,22 @@ function DistanceMeter({ distance, threshold }: { distance: number; threshold: n
         aria-label={t.lineup.meter(t.number(distance), t.number(threshold), under)}
       >
         <span className="meter-threshold" />
-        <span className="meter-mark" data-under={under || undefined} style={{ left: `${position}%` }} />
+        <span
+          className="meter-mark"
+          data-under={under || undefined}
+          style={{ left: `${position}%` }}
+        />
       </div>
       <span className="meter-value">{t.number(distance)}</span>
     </div>
   );
 }
 
-export function Lineup({ face, threshold, onOpenPerson }: {
+export function Lineup({
+  face,
+  threshold,
+  onOpenPerson,
+}: {
   face: DetectedFace;
   threshold: number;
   onOpenPerson: (id: number) => void;

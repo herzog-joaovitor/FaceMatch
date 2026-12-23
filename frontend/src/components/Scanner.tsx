@@ -22,7 +22,10 @@ const STAGE_HEIGHT = 440; // px; photos are scaled to this height, within the co
 
 const faceLabel = (index: number) => String.fromCharCode(65 + index); // A, B, C…
 
-export function Scanner({ indexed, onOpenPerson }: {
+export function Scanner({
+  indexed,
+  onOpenPerson,
+}: {
   indexed?: number;
   onOpenPerson: (id: number) => void;
 }) {
@@ -103,7 +106,8 @@ export function Scanner({ indexed, onOpenPerson }: {
   }
 
   async function takePhoto() {
-    if (videoRef.current) await analyze(await captureFrame(videoRef.current), t.scanner.cameraCaption);
+    if (videoRef.current)
+      await analyze(await captureFrame(videoRef.current), t.scanner.cameraCaption);
   }
 
   function startLive() {
@@ -218,7 +222,10 @@ export function Scanner({ indexed, onOpenPerson }: {
                   src={source.url}
                   alt={source.caption}
                   onLoad={(e) =>
-                    setImageSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })
+                    setImageSize({
+                      w: e.currentTarget.naturalWidth,
+                      h: e.currentTarget.naturalHeight,
+                    })
                   }
                 />
                 {result &&
@@ -316,7 +323,11 @@ export function Scanner({ indexed, onOpenPerson }: {
 }
 
 /** The results panel in live mode: what the camera sees, then the latest lineup for the main face. */
-function LiveResults({ status, indexed, onOpenPerson }: {
+function LiveResults({
+  status,
+  indexed,
+  onOpenPerson,
+}: {
   status: LiveStatus | null;
   indexed?: number;
   onOpenPerson: (id: number) => void;

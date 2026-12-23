@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { cropRect, focusTrack, iou, nextToCheck, TRACK_TTL_MS, updateTracks, type Track } from "./tracker";
+import {
+  cropRect,
+  focusTrack,
+  iou,
+  nextToCheck,
+  TRACK_TTL_MS,
+  updateTracks,
+  type Track,
+} from "./tracker";
 
 const box = (x: number, y: number, w = 100, h = 100) => ({ x, y, w, h });
 
