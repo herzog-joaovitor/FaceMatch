@@ -9,6 +9,8 @@ export default defineConfig({
     proxy: { "/api": "http://127.0.0.1:8000" },
   },
   test: {
+    // The tests expect no API address, but Cloudflare Pages sets one.
+    env: { VITE_API_URL: "" },
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
   },
