@@ -2,7 +2,7 @@
 
 **Face recognition against Rio de Janeiro's public wanted-persons list.**
 
-**[Live demo](https://facematch-5pf.pages.dev)** · [API docs](https://api.64-181-171-239.sslip.io/docs) · [How it works](#how-it-works) · [Choosing the threshold](#choosing-the-threshold)
+**[Live demo](https://facematch.joaovitor-herzog.com)** · [API docs](https://api.64-181-171-239.sslip.io/docs) · [How it works](#how-it-works) · [Choosing the threshold](#choosing-the-threshold)
 
 FaceMatch collects the wanted list published by [Disque Denúncia](https://www.disquedenuncia.org.br/novo-procurados) and builds a face index from it. A web app lets anyone upload a photo or use their camera: every face found is shown with the closest people on the list, how close each one is, and whether any is close enough to count as a possible match.
 
