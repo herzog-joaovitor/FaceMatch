@@ -38,6 +38,7 @@ export function Scanner({
   const streamRef = useRef<MediaStream | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const urlRef = useRef<string | null>(null);
+  const newest = useRef(0); // the last analysis started: earlier ones no longer matter
 
   const stopCamera = () => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -59,6 +60,7 @@ export function Scanner({
   }, [state.kind]);
 
   async function analyze(image: Blob, caption: string) {
+    const analysis = ++newest.current;
     stopCamera();
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     const source = { url: URL.createObjectURL(image), caption };
@@ -67,10 +69,12 @@ export function Scanner({
     setState({ kind: "analyzing", source });
     try {
       const result = await recognize(image);
+      if (analysis !== newest.current) return;
       const firstMatch = result.faces.findIndex((face) => face.match);
       setSelected(Math.max(firstMatch, 0));
       setState({ kind: "done", source, result });
     } catch (error) {
+      if (analysis !== newest.current) return;
       setState({ kind: "error", source, message: errorMessage(error, t) });
     }
   }

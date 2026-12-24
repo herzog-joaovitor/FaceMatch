@@ -57,7 +57,7 @@ DeepFace recommends 0.30 for Facenet512. On this dataset, that would let one in 
 | Backend    | Python 3.12, FastAPI, DeepFace (TensorFlow), OpenCV, NumPy, SQLite     |
 | Scraping   | httpx, BeautifulSoup                                                   |
 | Frontend   | React 19, TypeScript, Vite, MediaPipe Tasks (WebAssembly)              |
-| Quality    | pytest, Vitest, Testing Library, Ruff, oxlint, Prettier                          |
+| Quality    | pytest, Vitest, Testing Library, Ruff, oxlint, Prettier, GitHub Actions |
 | Deployment | Docker, Docker Compose, Caddy, Oracle Cloud, Cloudflare Pages          |
 
 ## Running it locally
@@ -77,7 +77,7 @@ uv run facematch serve       # API on http://127.0.0.1:8000, docs at /docs
 Run the checks:
 
 ```bash
-uv run pytest                # no TensorFlow needed: the face engine is faked
+uv run pytest                # seconds: the face model and the source website are faked
 uv run ruff check . && uv run ruff format --check .
 ```
 
@@ -92,6 +92,14 @@ npm run dev                  # http://localhost:5173, proxies /api to the backen
 npm test && npm run lint     # checks
 npm run format               # Prettier
 ```
+
+### What the tests cover
+
+- **Scraper:** what it reads, stores and leaves out, failed pages, changed photos, people who left the list, and that nobody is deleted when the list can't be read.
+- **Recognition and API:** the search, indexing, every endpoint, upload and rate limits, and which websites may call it.
+- **Web app:** uploading, dropping and taking photos, the live camera, the list, both languages, and errors at each step.
+
+They don't measure how accurate the face model is: that was done once, by hand, [on the real list](#choosing-the-threshold).
 
 ## API
 
@@ -122,7 +130,7 @@ Example `POST /api/recognize` response:
 }
 ```
 
-`box` is in pixels of the uploaded image, ready to draw over it. `match` is `null` when no candidate is close enough.
+`box` is in pixels of the uploaded image, ready to draw over it. `match` is `null` when no candidate is close enough. Images can be up to 10 MB. Errors have the shape `{"detail": "…"}`: 400 for something that isn't an image, 413 when it is too large, and 429 after too many in a minute.
 
 ### Calling it from a browser
 
@@ -153,6 +161,7 @@ Settings come from environment variables or `backend/.env` (see [`.env.example`]
 | `FACEMATCH_MODEL_NAME`           | `Facenet512`             | Any DeepFace model (`ArcFace`, `VGG-Face`, …)              |
 | `FACEMATCH_DETECTOR_BACKEND`     | `yunet`                  | Face detector (`opencv`, `retinaface`, `mtcnn`, …)         |
 | `FACEMATCH_DISTANCE_THRESHOLD`   | `0.20`                   | Maximum cosine distance for a match (see above)            |
+| `FACEMATCH_SOURCE_URL`           | Disque Denúncia's site   | Where the list is scraped from                             |
 | `FACEMATCH_CORS_ORIGINS`         | Vite and CRA dev servers | JSON list of allowed frontend origins                      |
 | `FACEMATCH_REQUEST_DELAY`        | `0.5`                    | Seconds between requests while scraping                    |
 | `FACEMATCH_RECOGNIZE_PER_MINUTE` | `20`                     | Recognitions allowed per visitor per minute (0 = no limit) |
@@ -174,13 +183,13 @@ cp .env.example .env         # set API_HOST and CORS_ORIGINS (the frontend's URL
 docker compose up -d --build
 ```
 
-The image scrapes the list and indexes the faces at build time. To refresh the data, rebuild without the cache:
+The image scrapes the list and indexes the faces at build time. Changing the backend's code does that again, but other updates reuse the data. To refresh it, rebuild without the cache:
 
 ```bash
 docker compose build --no-cache api && docker compose up -d
 ```
 
-To build the frontend yourself, set `VITE_API_URL` to the backend's URL, then serve `dist/` from any static host. On Cloudflare Pages, use `frontend` as the root directory, `npm run build` as the build command and `dist` as the output directory, and set `VITE_API_URL` and `NODE_VERSION=22` as environment variables.
+To build the frontend yourself, set `VITE_API_URL` to the backend's URL, then serve `dist/` from any static host. On Cloudflare Pages, use `frontend` as the root directory, `npm test && npm run build` as the build command and `dist` as the output directory, and set `VITE_API_URL` and `NODE_VERSION=22` as environment variables.
 
 ```bash
 cd frontend
@@ -205,6 +214,7 @@ frontend/
 └── src/
     ├── api.ts           # Typed API client
     ├── i18n.tsx         # Interface text in Portuguese and English
+    ├── images.ts        # Turns camera frames into JPEGs to upload
     ├── live/tracker.ts  # Follows faces across video frames, schedules recognitions
     ├── App.tsx          # Page layout
     └── components/      # Scanner (upload/camera), LiveCamera, Lineup (results), WantedList, PersonDialog, language switch

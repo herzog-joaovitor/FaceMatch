@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiUrl, listPersons, type PersonSummary } from "../api";
 import { errorMessage, useLanguage } from "../i18n";
 
@@ -12,10 +12,12 @@ export function WantedList({ onOpenPerson }: { onOpenPerson: (id: number) => voi
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
+  const search = useRef(new AbortController()); // aborted once the search changes
 
   // Reload from the start whenever the search changes (debounced while typing).
   useEffect(() => {
     const controller = new AbortController();
+    search.current = controller;
     const timer = setTimeout(() => {
       setLoading(true);
       setError(null);
@@ -34,15 +36,19 @@ export function WantedList({ onOpenPerson }: { onOpenPerson: (id: number) => voi
   }, [query, attempt]);
 
   async function showMore() {
+    const { signal } = search.current;
     setLoading(true);
     try {
-      const page = await listPersons({ q: query.trim(), limit: PAGE_SIZE, offset: people.length });
+      const page = await listPersons(
+        { q: query.trim(), limit: PAGE_SIZE, offset: people.length },
+        signal,
+      );
       setPeople((current) => [...current, ...page.items]);
       setTotal(page.total);
     } catch (e) {
-      setError(e);
+      if (!signal.aborted) setError(e);
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   }
 
