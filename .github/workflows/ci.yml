@@ -36,3 +36,14 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy
+    steps:
+      - uses: actions/checkout@v7
+      # The image itself isn't built here: that downloads the whole wanted list.
+      - run: cp .env.example .env && docker compose config --quiet
+      - run: docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile
